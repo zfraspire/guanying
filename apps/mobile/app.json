@@ -2,7 +2,7 @@
   "expo": {
     "name": "观影",
     "slug": "guanying",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "splash": {
@@ -17,8 +17,9 @@
     "android": {
       "package": "com.guanying.media",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#2F6BFF"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F6F6FA",
+        "monochromeImage": "./assets/monochrome-icon.png"
       }
     },
     "extra": {

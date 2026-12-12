@@ -58,21 +58,6 @@ jobs:
           echo "=== gradle.properties ==="
           grep -n 'Minify\|ShrinkResources\|useLegacyPackaging\|inlineModules' android/gradle.properties || true
 
-      - name: Generate Expo inline modules list
-        working-directory: apps/mobile/android
-        env:
-          EXPO_NO_TELEMETRY: '1'
-          CI: '1'
-        run: |
-          # Gradle task :expo:generateInlineModules is skipped below (broken JSON arg on SDK 58).
-          # Generate the same provider explicitly so native module registration stays complete.
-          node --no-warnings --eval "require('expo/bin/autolinking')" expo-modules-autolinking \
-            mirror-kotlin-inline-modules \
-            --kotlin-files-mirror-directory "$PWD/app/src/main/java/inline/modules" \
-            --inline-modules-list-directory "$PWD/app/build/inline/modules" \
-            --watched-directories-serialized '[]' || echo "::warning::inline module generation failed (non-fatal)"
-          find "$PWD/app/build/inline/modules" -type f 2>/dev/null || true
-
       - name: Build release APK
         working-directory: apps/mobile/android
         env:
@@ -81,7 +66,7 @@ jobs:
           npm_config_loglevel: silent
         run: |
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon --stacktrace -x :expo:generateInlineModules 2>&1 | tee /tmp/gradle.log
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
           echo "=== gradle exit: ${PIPESTATUS[0]} ==="
 
       - name: Show build log
@@ -160,6 +145,67 @@ jobs:
               print('16 KB ELF LOAD alignment: OK')
           PY
 
+      - name: Verify native module registration
+        run: |
+          APK="${{ steps.apk.outputs.path }}" python3 - <<'PY'
+          import os, struct, sys, zipfile
+          z = zipfile.ZipFile(os.environ['APK'])
+          def u32(d, o): return struct.unpack_from('<I', d, o)[0]
+          classes = set()
+          for n in z.namelist():
+              if not n.endswith('.dex'):
+                  continue
+              d = z.read(n)
+              sid_o, tid_o = u32(d, 0x3c), u32(d, 0x44)
+              cdn, cdo = u32(d, 0x60), u32(d, 0x64)
+              def sid(i):
+                  o = u32(d, sid_o + 4 * i)
+                  while d[o] & 0x80: o += 1
+                  o += 1
+                  return d[o:d.index(b'\x00', o)].decode('utf8', 'replace')
+              def tid(i): return sid(u32(d, tid_o + 4 * i))
+              classes.update(tid(u32(d, cdo + 32 * i)) for i in range(cdn))
+          required = [
+              'Linline/modules/ExpoInlineModulesList;',
+              'Lexpo/modules/ExpoModulesPackageList;',
+              'Lcom/guanying/media/MainActivity;',
+          ]
+          print('dex class defs:', len(classes))
+          missing = []
+          for c in required:
+              ok = c in classes
+              print(' ', c, 'OK' if ok else 'MISSING')
+              if not ok: missing.append(c)
+          if missing:
+              print('::error::native module registration incomplete: ' + ', '.join(missing))
+              sys.exit(1)
+          print('native module registration: OK')
+          PY
+
+      - name: Emulator smoke test (Android 17 / API 37)
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 37
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb install -r "${{ steps.apk.outputs.path }}"
+            adb logcat -c || true
+            adb shell am start -W -n com.guanying.media/.MainActivity || true
+            sleep 25
+            echo "=== CRASH BUFFER ==="
+            adb logcat -d -b crash | tail -100 || true
+            echo "=== FATAL / RN ERRORS ==="
+            adb logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime|Process: com.guanying|Caused by|ReactNativeJS|ExpoModules" | tail -120 || true
+            echo "=== RESUMED ACTIVITY ==="
+            adb shell dumpsys activity activities | grep -iE "mResumedActivity|topResumedActivity" | head -5 || true
+            echo "=== SCREENSHOT STATE ==="
+            adb shell dumpsys window | grep -iE "mCurrentFocus|mFocusedApp" | head -5 || true
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -175,11 +221,10 @@ jobs:
             从 v0.1.0 升级可直接覆盖安装（签名证书已固定）。
 
             ### 本次更新
-            - 修复 Android 17 无法打开：补全网络安全配置（局域网 HTTP 明文可用）、固定签名证书、去除竖屏锁定、关闭 R8 混淆
-            - 新增明暗主题，默认明亮，支持「跟随系统」，记忆选择
-            - 自适应 8.8 寸平板：侧边导航、横竖屏、多列海报网格、详情页双栏
-            - 启用全新品牌 Logo（应用图标 / 启动页 / 各页面）
-            - 桌面端同步支持明暗切换与品牌标识
+            - 修复 Android 17 启动闪退：恢复 Expo inline modules 生成（不再跳过 Gradle 任务）、修复其 JSON 参数 bug、MainActivity 注入 RNScreensFragmentFactory 避免 Activity 重建崩溃
+            - 修复应用图标黑边：改用透明底图标、符合 66dp 安全区的自适应前图层，新增系统主题单色图标
+            - CI 新增 dex 原生模块注册校验与 Android 17 模拟器启动冒烟测试
+            - 沿用明暗主题（默认明亮 / 跟随系统）、8.8 寸平板自适应、固定签名与局域网 HTTP 明文支持
 
             ### 功能
             - 服务器配置与登录（Jellyfin / Emby 自动识别）

@@ -38,7 +38,7 @@ npm run android -w @guanying/mobile  # 连接设备/模拟器运行
 
 ### 下载现成 APK
 
-每次打 tag（如 `v0.2.0`）会自动触发 GitHub Actions 构建带签名的 Release APK，并发布到 [Releases](https://github.com/zfraspire/guanying/releases)。直接下载 APK 安装即可（Android 8.0+，首次安装需允许「未知来源」）。签名证书固定在仓库中，从 v0.1.0 起可直接覆盖安装升级。
+每次打 tag（如 `v0.3.0`）会自动触发 GitHub Actions 构建带签名的 Release APK，并发布到 [Releases](https://github.com/zfraspire/guanying/releases)。直接下载 APK 安装即可（Android 8.0+，首次安装需允许「未知来源」）。签名证书固定在仓库中，从 v0.1.0 起可直接覆盖安装升级。
 
 ### 本地打包
 
@@ -66,6 +66,12 @@ cd android && ./gradlew assembleRelease -x :expo:generateInlineModules
 - 响应式布局：手机底部标签栏，8.8 寸等平板侧边导航 + 多列网格 + 详情双栏，支持横竖屏
 - 全新品牌 Logo：`assets/brand/`，应用图标 / 启动页 / 页面标识统一使用
 - 蓝绿配色、大圆角卡片
+
+## v0.3.0 更新
+
+- 修复 Android 17 启动闪退：恢复 `:expo:generateInlineModules` 任务并修正其 JSON 参数，让 `ExpoInlineModulesList` 真正编译进 APK；`MainActivity` 注入 `RNScreensFragmentFactory`，避免系统重建 Activity 时 `react-native-screens` 恢复 Fragment 崩溃
+- 修复应用图标黑边：换用透明底矢量导出的图标，自适应前图层按 66dp 安全区居中留白，新增 Android 13+ 主题单色图标
+- CI 新增 dex 原生模块注册校验与 Android 17 模拟器启动冒烟测试（自动打印 logcat 崩溃栈）
 
 ## v0.2.0 更新
 

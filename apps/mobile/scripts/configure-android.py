@@ -13,8 +13,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-APP_VERSION = "0.2.0"
-VERSION_CODE = "2"
+APP_VERSION = "0.3.0"
+VERSION_CODE = "3"
 STORE_PASS = "guanying2026"
 KEY_ALIAS = "guanying"
 
@@ -133,6 +133,61 @@ shutil.copyfile(
     scripts / "network_security_config.xml",
     res_xml / "network_security_config.xml",
 )
+
+# ------------------------------------------------------------ main activity ---
+# react-native-screens requires the fragment factory to be replaced before
+# super.onCreate(). Without it, Android 17 restarts the activity on theme /
+# configuration changes and FragmentManager tries to restore ScreenFragments,
+# which crashes with "Screen fragments should never be restored".
+main_activity = android / "app/src/main/java/com/guanying/media/MainActivity.kt"
+if main_activity.exists():
+    src = main_activity.read_text()
+    if "RNScreensFragmentFactory" not in src:
+        src = src.replace(
+            "import expo.modules.ReactActivityDelegateWrapper",
+            "import com.swmansion.rnscreens.fragment.restoration.RNScreensFragmentFactory\n"
+            "import expo.modules.ReactActivityDelegateWrapper",
+        )
+        src = src.replace(
+            "    setTheme(R.style.AppTheme);\n    super.onCreate(null)",
+            "    setTheme(R.style.AppTheme)\n"
+            "    // react-native-screens: discard persisted ScreenFragments on activity restart\n"
+            "    supportFragmentManager.fragmentFactory = RNScreensFragmentFactory()\n"
+            "    super.onCreate(null)",
+        )
+        if "RNScreensFragmentFactory()" not in src:
+            raise SystemExit("failed to patch MainActivity.kt")
+        main_activity.write_text(src)
+        print("MainActivity: RNScreensFragmentFactory installed")
+
+# ------------------------------------------------------- expo gradle plugin ---
+# SDK 58 passes Kotlin's List.toString() (e.g. "[a, b]") to JSON.parse, which
+# throws. The project has no custom inline modules, so pin the value to valid
+# JSON and let :expo:generateInlineModules run instead of skipping the task.
+workspace = root.parents[1]
+plugin = (
+    workspace
+    / "node_modules/expo-modules-autolinking/android/expo-gradle-plugin"
+    / "expo-autolinking-plugin/src/main/kotlin/expo/modules/plugin/ExpoAutolinkingPlugin.kt"
+)
+if plugin.exists():
+    p = plugin.read_text()
+    patched = re.sub(
+        r'it\.watchedDirectoriesSerialized\.set\(\s*'
+        r'\(project\.findProperty\("expo\.inlineModules\.watchedDirectories"\)\s*'
+        r'\?: emptyList<String>\(\)\)\.toString\(\)\s*\)',
+        'it.watchedDirectoriesSerialized.set("[]")',
+        p,
+    )
+    if patched != p:
+        plugin.write_text(patched)
+        print("expo gradle plugin: inline modules JSON argument fixed")
+    elif 'it.watchedDirectoriesSerialized.set("[]")' in p:
+        print("expo gradle plugin: inline modules JSON already fixed")
+    else:
+        print("::warning::could not patch expo gradle plugin inline modules argument")
+else:
+    print("::warning::expo gradle plugin source not found")
 
 # ---------------------------------------------------------- gradle.properties ---
 props = gradle_props.read_text()
