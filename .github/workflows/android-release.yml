@@ -64,8 +64,7 @@ jobs:
         run: |
           sed -i 's/^android\.enableMinifyInReleaseBuilds=.*/android.enableMinifyInReleaseBuilds=false/' android/gradle.properties
           sed -i 's/^android\.enableShrinkResourcesInReleaseBuilds=.*/android.enableShrinkResourcesInReleaseBuilds=false/' android/gradle.properties
-          echo 'expo.inlineModules.watchedDirectories=[]' >> android/gradle.properties
-          grep -n 'Minify\|ShrinkResources\|watchedDirectories' android/gradle.properties
+          grep -n 'Minify\|ShrinkResources' android/gradle.properties
           python3 scripts/configure-signing.py
 
       - name: Build release APK
@@ -76,7 +75,7 @@ jobs:
           npm_config_loglevel: silent
         run: |
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
+          ./gradlew assembleRelease --no-daemon --stacktrace -x :expo:generateInlineModules 2>&1 | tee /tmp/gradle.log
           echo "=== gradle exit: ${PIPESTATUS[0]} ==="
 
       - name: Show build log
