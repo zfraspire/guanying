@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import type { ServerConfig } from '@guanying/core';
 import { Icon } from './components';
 import { SessionProvider, useSession } from './session';
+import { currentMode, toggleTheme, type ThemeMode } from './theme';
 import SetupScreen from './screens/SetupScreen';
 import HomeScreen from './screens/HomeScreen';
 import SearchScreen from './screens/SearchScreen';
@@ -22,6 +23,7 @@ function Shell() {
   const { ready, client, servers, switchServer, disconnect } = useSession();
   const [route, setRoute] = useState<Route>({ name: 'home' });
   const [stack, setStack] = useState<Route[]>([]);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => currentMode());
 
   const navigate = useCallback((next: Route) => {
     setStack((prev) => [...prev, route]);
@@ -55,7 +57,7 @@ function Shell() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark"><Icon name="play" size={18} /></span>
+          <img className="brand-mark" src="./brand-mark.svg" alt="" />
           <span>观影</span>
         </div>
 
@@ -94,6 +96,10 @@ function Shell() {
               <span>{client.server.type === 'jellyfin' ? 'Jellyfin' : 'Emby'} · {client.server.username}</span>
             </div>
           </div>
+          <button className="nav-item subtle" onClick={() => setThemeMode(toggleTheme())} type="button">
+            <Icon name={themeMode === 'dark' ? 'sun' : 'moon'} size={18} />
+            {themeMode === 'dark' ? '切换到明亮' : '切换到暗色'}
+          </button>
           <button className="nav-item subtle" onClick={() => { void disconnect(); goTab('home'); }} type="button">
             <Icon name="logout" size={18} /> 退出登录
           </button>

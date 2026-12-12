@@ -19,11 +19,11 @@ export const fontWeight = {
 const scale = { spacing, radius, fontSize, fontWeight };
 
 export const darkColors = {
-  primary: '#7C5CFF',
-  primaryHover: '#9178FF',
-  primarySoft: 'rgba(124, 92, 255, 0.16)',
-  accent: '#00D6B4',
-  accentSoft: 'rgba(0, 214, 180, 0.14)',
+  primary: '#2F6BFF',
+  primaryHover: '#5A8BFF',
+  primarySoft: 'rgba(47, 107, 255, 0.16)',
+  accent: '#00D68C',
+  accentSoft: 'rgba(0, 214, 140, 0.14)',
   warm: '#FF7A59',
   background: '#0A0A10',
   backgroundElevated: '#101018',
@@ -40,11 +40,11 @@ export const darkColors = {
 };
 
 export const lightColors = {
-  primary: '#6B4EFF',
-  primaryHover: '#5A3DF0',
-  primarySoft: 'rgba(107, 78, 255, 0.10)',
-  accent: '#00BFA0',
-  accentSoft: 'rgba(0, 191, 160, 0.10)',
+  primary: '#2A60F0',
+  primaryHover: '#1E4FD8',
+  primarySoft: 'rgba(47, 107, 255, 0.10)',
+  accent: '#00B87A',
+  accentSoft: 'rgba(0, 214, 140, 0.10)',
   warm: '#FF6B45',
   background: '#F6F6FA',
   backgroundElevated: '#FFFFFF',

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512" color="#FFFFFF" role="img" aria-label="观影 白色单色标识（用于深色背景）">
+  <!-- 单色版：修改根元素 color 即可换色；三角为负空间挖空 -->
+  <defs>
+    <path id="frame" d="M 160 32 H 352 C 422.6 32 480 89.4 480 160 V 352 C 480 422.6 422.6 480 352 480 H 160 C 89.4 480 32 422.6 32 352 V 160 C 32 89.4 89.4 32 160 32 Z"/>
+    <mask id="cut">
+      <use href="#frame" xlink:href="#frame" fill="#FFFFFF"/>
+      <path d="M 214 176 L 352 256 L 214 336 Z" fill="#000000" stroke="#000000" stroke-width="20" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <use href="#frame" xlink:href="#frame" fill="currentColor" mask="url(#cut)"/>
+</svg>

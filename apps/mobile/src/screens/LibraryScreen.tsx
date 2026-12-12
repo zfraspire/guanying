@@ -1,14 +1,20 @@
-import React, { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import type { MediaItem } from '@guanying/core';
-import { darkColors as C, fontSize, spacing } from '@guanying/design';
+import { fontSize, radius, spacing, type ThemeColors } from '@guanying/design';
 import { useSession } from '../session';
-import { MediaCard, StateView } from '../components';
+import { useTheme } from '../theme';
+import { useLayout, type LayoutInfo } from '../layout';
+import { MediaCard, StateView, ThemeToggle } from '../components';
 
 export default function LibraryScreen({ route, navigation }: any) {
   const { libraryId, name } = route.params as { libraryId: string; name: string };
   const { client } = useSession();
+  const { colors: C } = useTheme();
+  const L = useLayout(false);
+  const styles = useMemo(() => makeStyles(C, L), [C, L]);
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -49,17 +55,26 @@ export default function LibraryScreen({ route, navigation }: any) {
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Text style={styles.title}>{name}</Text>
-        <Text style={styles.count}>{total} 个项目</Text>
+        <View style={styles.headerText}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.back} hitSlop={8}>
+            <Ionicons name="arrow-back" size={20} color={C.text} />
+          </TouchableOpacity>
+          <View>
+            <Text style={styles.title}>{name}</Text>
+            <Text style={styles.count}>{total} 个项目</Text>
+          </View>
+        </View>
+        <ThemeToggle />
       </View>
       <StateView loading={loading} error={error} onRetry={load} empty={!loading && !error && !items.length} />
       {!loading && !error && items.length ? (
         <FlatList
+          key={`grid-${L.columns}`}
           data={items}
-          numColumns={2}
+          numColumns={L.columns}
           keyExtractor={(item) => item.Id}
           contentContainerStyle={styles.grid}
-          columnWrapperStyle={styles.row}
+          columnWrapperStyle={{ gap: L.gap }}
           showsVerticalScrollIndicator={false}
           onEndReached={loadMore}
           onEndReachedThreshold={0.6}
@@ -67,7 +82,8 @@ export default function LibraryScreen({ route, navigation }: any) {
             <MediaCard
               item={item}
               client={client!}
-              width={(160 - spacing.md) / 2}
+              width={L.cardWidth}
+              gap={0}
               onPress={() => navigation.navigate('Detail', { itemId: item.Id })}
             />
           )}
@@ -78,12 +94,40 @@ export default function LibraryScreen({ route, navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.background },
-  header: { paddingHorizontal: spacing.xl, paddingTop: 56, paddingBottom: spacing.lg },
-  title: { color: C.text, fontSize: 22, fontWeight: '800' },
-  count: { color: C.textMuted, fontSize: fontSize.xs, marginTop: 4 },
-  grid: { paddingHorizontal: spacing.xl, paddingBottom: 40 },
-  row: { justifyContent: 'space-between' },
-  more: { textAlign: 'center', color: C.textMuted, fontSize: fontSize.xs, padding: spacing.md },
-});
+function makeStyles(C: ThemeColors, L: LayoutInfo) {
+  return StyleSheet.create({
+    root: { flex: 1, backgroundColor: C.background },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: L.gutter,
+      paddingTop: L.topInset + (L.isTablet ? 20 : 12),
+      paddingBottom: spacing.lg,
+      maxWidth: L.contentMax,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    headerText: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    back: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: C.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: C.border,
+    },
+    title: { color: C.text, fontSize: L.isTablet ? 26 : 22, fontWeight: '800' },
+    count: { color: C.textMuted, fontSize: fontSize.xs, marginTop: 4 },
+    grid: {
+      paddingHorizontal: L.gutter,
+      paddingBottom: 40,
+      maxWidth: L.contentMax,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    more: { textAlign: 'center', color: C.textMuted, fontSize: fontSize.xs, padding: spacing.md },
+  });
+}

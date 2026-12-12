@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { ServerConfig } from '@guanying/core';
 import { Icon } from '../components';
 import { useSession } from '../session';
+import { currentMode, toggleTheme, type ThemeMode } from '../theme';
 
 export default function SetupScreen() {
   const { connect } = useSession();
@@ -12,6 +13,7 @@ export default function SetupScreen() {
   const [type, setType] = useState<'jellyfin' | 'emby'>('jellyfin');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => currentMode());
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -42,7 +44,15 @@ export default function SetupScreen() {
     <div className="setup-page">
       <div className="setup-glow" />
       <form className="setup-card" onSubmit={submit}>
-        <div className="setup-logo"><Icon name="play" size={28} /></div>
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label="切换明暗模式"
+          onClick={() => setThemeMode(toggleTheme())}
+        >
+          <Icon name={themeMode === 'dark' ? 'sun' : 'moon'} size={18} />
+        </button>
+        <img className="setup-brand" src="./brand-mark.svg" alt="观影" />
         <h1>观影</h1>
         <p className="setup-tagline">你的影音，一触即达</p>
 

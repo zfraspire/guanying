@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 860 220" width="860" height="220" role="img" aria-label="观影 Guanying 横版组合标识（浅色背景）">
+  <defs>
+    <!-- 品牌蓝 #2F6BFF：三色体系主色，纯色平涂 -->
+    <linearGradient id="brandGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2F6BFF"/>
+      <stop offset="1" stop-color="#2F6BFF"/>
+    </linearGradient>
+    <!-- 品牌绿 #00D68C：投影光束，纯色平涂 -->
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00D68C"/>
+      <stop offset="1" stop-color="#00D68C"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(20 26) scale(0.328125)">
+    <path id="frame" d="M 160 32 H 352 C 422.6 32 480 89.4 480 160 V 352 C 480 422.6 422.6 480 352 480 H 160 C 89.4 480 32 422.6 32 352 V 160 C 32 89.4 89.4 32 160 32 Z" fill="url(#brandGradient)"/>
+    <clipPath id="frameClip"><use href="#frame" xlink:href="#frame"/></clipPath>
+    <g clip-path="url(#frameClip)">
+      <path d="M 322 226 L 480 150 L 480 362 L 322 286 Z" fill="url(#beam)"/>
+      <path d="M 322 226 L 480 150 L 480 196 L 322 248 Z" fill="#FFFFFF" opacity="0.12"/>
+    </g>
+    <path d="M 214 176 L 352 256 L 214 336 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="20" stroke-linejoin="round"/>
+  </g>
+
+  <text x="228" y="116" fill="#17171F" font-size="76" font-weight="800" letter-spacing="4"
+        font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Microsoft YaHei, sans-serif">观影</text>
+  <text x="232" y="158" fill="#5C5C70" font-size="19" font-weight="600" letter-spacing="7.5"
+        font-family="Inter, Helvetica Neue, Arial, sans-serif">GUANYING</text>
+</svg>

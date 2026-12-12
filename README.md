@@ -38,7 +38,7 @@ npm run android -w @guanying/mobile  # 连接设备/模拟器运行
 
 ### 下载现成 APK
 
-每次打 tag（如 `v0.1.0`）会自动触发 GitHub Actions 构建带签名的 Release APK，并发布到 [Releases](https://github.com/zfraspire/guanying/releases)。直接下载 APK 安装即可（Android 8.0+，首次安装需允许「未知来源」）。
+每次打 tag（如 `v0.2.0`）会自动触发 GitHub Actions 构建带签名的 Release APK，并发布到 [Releases](https://github.com/zfraspire/guanying/releases)。直接下载 APK 安装即可（Android 8.0+，首次安装需允许「未知来源」）。签名证书固定在仓库中，从 v0.1.0 起可直接覆盖安装升级。
 
 ### 本地打包
 
@@ -46,11 +46,12 @@ npm run android -w @guanying/mobile  # 连接设备/模拟器运行
 
 ```bash
 cd apps/mobile
-npx expo prebuild --platform android
-cd android && ./gradlew assembleRelease
+npx expo prebuild --platform android --clean
+python3 scripts/configure-android.py   # 固定签名 / 版本号 / 网络安全配置 / 平板 Manifest
+cd android && ./gradlew assembleRelease -x :expo:generateInlineModules
 ```
 
-产物在 `android/app/build/outputs/apk/release/`。未配置签名时输出的是未签名 APK，无法直接安装，需按上面工作流的方式配置 keystore。
+产物在 `android/app/build/outputs/apk/release/`。`configure-android.py` 会把 `scripts/guanying-release.p12` 转成 JKS 并注入签名配置，本地与 CI 产物签名一致。
 
 ## 功能
 
@@ -61,7 +62,16 @@ cd android && ./gradlew assembleRelease
 - 全文搜索（片名 / 类型等）
 - 详情页：海报、评分、简介、类型标签
 - 直链播放：视频用原生播放器，音频用音频组件
-- 深色简约主题，紫青渐变强调色，大圆角卡片
+- 明暗双主题（默认明亮，可切换「跟随系统」，选择会记忆）
+- 响应式布局：手机底部标签栏，8.8 寸等平板侧边导航 + 多列网格 + 详情双栏，支持横竖屏
+- 全新品牌 Logo：`assets/brand/`，应用图标 / 启动页 / 页面标识统一使用
+- 蓝绿配色、大圆角卡片
+
+## v0.2.0 更新
+
+- 修复 Android 17 无法打开：网络安全配置放行局域网 HTTP 明文（Android 17 起 `usesCleartextTraffic` 被弃用）、固定签名证书便于覆盖升级、解除竖屏锁定、关闭 R8 混淆
+- CI 增加 16 KB 页对齐与 ELF LOAD 段检查，验证 Android 17 原生库兼容
+- 新增主题系统、平板自适应与品牌标识接入
 
 ## 已知限制
 

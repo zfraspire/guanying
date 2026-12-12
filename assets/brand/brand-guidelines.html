@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>观影 Guanying — 品牌标识规范 v1.0</title>
+<style>
+:root{
+  --bg:#0A0A10; --bg-elev:#101018; --surface:#17171F; --surface-2:#21212D;
+  --border:#2C2C3A; --text:#F6F6FA; --text-2:#A6A6BA; --text-3:#707085;
+  --blue:#2F6BFF; --green:#00D68C; --white:#FFFFFF;
+  --primary:#2F6BFF; --accent:#00D68C;
+  --r-sm:10px; --r-md:16px; --r-lg:22px; --r-xl:32px;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+a{color:inherit}
+
+/* ---------- chrome ---------- */
+.topbar{border-bottom:1px solid var(--border);background:rgba(10,10,16,.86);backdrop-filter:blur(18px);position:sticky;top:0;z-index:20}
+.topbar .wrap{height:66px;display:flex;align-items:center;justify-content:space-between}
+.tb-left{display:flex;align-items:center;gap:12px}
+.tb-logo{width:30px;height:30px;border-radius:9px;display:block}
+.tb-name{font-weight:700;letter-spacing:.5px}
+.tb-meta{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;color:var(--text-3);text-transform:uppercase}
+.tb-nav{display:flex;gap:22px;font-size:12px;color:var(--text-2)}
+.tb-nav a{text-decoration:none;transition:color .15s ease}
+.tb-nav a:hover{color:var(--accent)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding:96px 0 84px;border-bottom:1px solid var(--border)}
+.hero::before{content:"";position:absolute;width:640px;height:640px;right:-180px;top:-300px;
+  background:radial-gradient(circle,rgba(47,107,255,.20) 0%,rgba(0,214,140,.08) 45%,transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;width:420px;height:420px;left:-200px;bottom:-260px;
+  background:radial-gradient(circle,rgba(0,214,140,.10) 0%,transparent 70%);pointer-events:none}
+.hero-inner{position:relative;display:grid;grid-template-columns:280px 1fr;gap:72px;align-items:center}
+.hero-mark{width:280px;height:280px;display:block;filter:drop-shadow(0 24px 60px rgba(47,107,255,.28))}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2.4px;color:var(--accent);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:56px;line-height:1.18;letter-spacing:-1.5px;margin:0 0 20px;font-weight:800}
+h1 em{font-style:normal;color:var(--green)}
+.lede{font-size:17px;color:var(--text-2);max-width:560px;margin:0 0 30px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;color:var(--text-2);border:1px solid var(--border);background:var(--bg-elev);padding:6px 13px;border-radius:999px}
+
+/* ---------- sections ---------- */
+section{padding:76px 0;border-bottom:1px solid var(--border)}
+.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:36px}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:1px}
+h2{font-size:27px;letter-spacing:-.4px;margin:0;font-weight:700}
+.sec-desc{color:var(--text-3);font-size:13px;margin-left:auto}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;transition:border-color .2s ease,transform .2s ease}
+.card:hover{border-color:#3A3A4C;transform:translateY(-2px)}
+.card-label{font-family:var(--mono);font-size:10px;letter-spacing:1.6px;color:var(--text-3);text-transform:uppercase;margin-bottom:16px;display:flex;justify-content:space-between}
+.card-label span:last-child{color:var(--text-3);letter-spacing:.6px}
+.stage{border-radius:var(--r-md);display:grid;place-items:center;overflow:hidden}
+.stage-dark{background:#0A0A10}
+.stage-elev{background:#17171F}
+.stage-light{background:#F6F6FA}
+.stage-grad{background:var(--grad)}
+.card-note{font-size:12px;color:var(--text-3);margin-top:14px;line-height:1.6}
+.concept-icon{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;font-size:19px;margin-bottom:18px}
+.card h3{font-size:16px;margin:0 0 8px;font-weight:700}
+.card p{font-size:13px;color:var(--text-2);margin:0;line-height:1.75}
+
+/* ---------- lockups ---------- */
+.lockup-stage{height:220px;padding:0 30px}
+.lockup-stage img{width:min(100%,640px);height:auto;display:block}
+.mark-stage{height:190px}
+.mark-stage img{width:150px;height:150px;display:block}
+.icon-stage img{width:150px;height:150px;border-radius:34px;display:block}
+
+/* ---------- construction ---------- */
+.construct{display:grid;grid-template-columns:420px 1fr;gap:40px;align-items:center}
+.construct-fig{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--r-lg);padding:30px}
+.spec-row{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--border);font-size:13px}
+.spec-row:last-child{border-bottom:0}
+.spec-row dt{color:var(--text-3)}
+.spec-row dd{margin:0;font-family:var(--mono);font-size:12px;color:var(--text);text-align:right}
+dl{margin:0}
+
+/* ---------- colors ---------- */
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.swatch{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--bg-elev)}
+.swatch-color{height:96px}
+.swatch-meta{padding:13px 15px}
+.swatch-name{font-size:12px;font-weight:600;margin-bottom:3px}
+.swatch-hex{font-family:var(--mono);font-size:11px;color:var(--text-3);letter-spacing:.4px}
+.tri-bar{height:76px;border-radius:var(--r-md);margin-top:18px;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr)}
+.tri-bar div{display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 12px;font-family:var(--mono);font-size:11px;letter-spacing:1.2px}
+.tri-bar b{font-weight:500;opacity:.82}
+
+/* ---------- type ---------- */
+.type-card{display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.type-big{font-size:82px;font-weight:800;letter-spacing:4px;line-height:1.1;margin:0}
+.type-en{font-family:var(--mono);font-size:26px;letter-spacing:9px;color:var(--text-2);margin:0}
+
+/* ---------- rules ---------- */
+.rule-list{display:grid;gap:12px}
+.rule{display:flex;gap:14px;align-items:flex-start;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--r-md);padding:16px 18px}
+.rule-badge{flex-shrink:0;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.ok{background:rgba(0,214,180,.14);color:var(--accent)}
+.no{background:rgba(255,84,112,.14);color:#FF5470}
+.rule strong{font-size:13px;font-weight:600}
+.rule p{margin:2px 0 0;font-size:12px;color:var(--text-3)}
+.min-sizes{display:flex;align-items:flex-end;gap:28px;padding:26px 0}
+.min-item{text-align:center}
+.min-item img{display:block;margin:0 auto 10px}
+.min-item span{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+
+/* ---------- applications ---------- */
+.app-desktop{background:#101018;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;height:330px;display:flex}
+.sidebar-fake{width:210px;flex-shrink:0;border-right:1px solid var(--border);padding:22px 16px}
+.brand-fake{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:.5px;padding:0 8px;margin-bottom:28px}
+.brand-fake img{width:32px;height:32px;display:block}
+.nav-fake{display:grid;gap:6px}
+.nav-fake div{font-size:12px;color:var(--text-3);padding:9px 12px;border-radius:9px}
+.nav-fake div.on{background:var(--surface-2);color:var(--text)}
+.main-fake{flex:1;padding:22px;display:grid;gap:14px;align-content:start}
+.bar-fake{height:12px;width:150px;border-radius:6px;background:var(--surface-2)}
+.posters-fake{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.posters-fake i{display:block;height:150px;border-radius:14px;background:var(--surface)}
+.posters-fake i:nth-child(1){background:linear-gradient(150deg,#1E3A6B,#12121C)}
+.posters-fake i:nth-child(2){background:linear-gradient(150deg,#125E45,#12121C)}
+.posters-fake i:nth-child(3){background:linear-gradient(150deg,#1B4E6B,#12121C)}
+.posters-fake i:nth-child(4){background:linear-gradient(150deg,#2C3A6B,#12121C)}
+.app-phone{background:linear-gradient(160deg,#1B1B28,#0C0C14);border:1px solid var(--border);border-radius:var(--r-lg);height:330px;padding:30px;display:grid;place-items:center}
+.phone-screen{width:170px;height:290px;background:#0A0A10;border:1px solid var(--border);border-radius:26px;display:grid;place-items:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.phone-screen img{width:76px;height:76px;border-radius:18px;display:block}
+.app-splash{background:#0A0A10;border:1px solid var(--border);border-radius:var(--r-lg);height:330px;display:grid;place-items:center;position:relative;overflow:hidden}
+.app-splash::before{content:"";position:absolute;width:320px;height:320px;background:radial-gradient(circle,rgba(47,107,255,.18),transparent 70%)}
+.app-splash img{width:110px;height:110px;position:relative}
+
+/* ---------- footer ---------- */
+footer{padding:56px 0 80px;color:var(--text-3);font-size:12px}
+.filelist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 28px;margin:18px 0 0;padding:0;list-style:none;font-family:var(--mono);font-size:11px}
+.filelist li{padding:7px 0;border-bottom:1px solid var(--border)}
+.filelist b{color:var(--text-2);font-weight:500}
+footer strong{color:var(--text-2)}
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:38px}.hero-mark{width:190px;height:190px}
+  h1{font-size:38px}.g4,.g3,.swatches{grid-template-columns:repeat(2,1fr)}
+  .construct{grid-template-columns:1fr}.tb-nav{display:none}.sec-desc{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <div class="tb-left"><img class="tb-logo" src="guanying-mark.svg" alt=""><span class="tb-name">观影</span><span class="tb-meta">/ Brand Identity</span></div>
+  <nav class="tb-nav"><a href="#concept">概念</a><a href="#lockup">主标识</a><a href="#variants">变体</a><a href="#system">规范</a><a href="#apply">应用</a></nav>
+  <span class="tb-meta">v1.0 · 2026.12.12</span>
+</div></div>
+
+<header class="hero"><div class="wrap"><div class="hero-inner">
+  <img class="hero-mark" src="guanying-mark.svg" alt="观影品牌图形标">
+  <div>
+    <p class="eyebrow">Logo Design System / 观影 Guanying</p>
+    <h1>让每一帧，<br><em>都有光。</em></h1>
+    <p class="lede">以「取景框」为骨、以「播放」为形、以「投影光束」为魂。以蓝、白、绿三色平涂分区，延续产品端的大圆角语言，做成可缩放、可单色、可落地的正式品牌标识。</p>
+    <div class="chips"><span class="chip">蓝 · 白 · 绿 三色</span><span class="chip">28% 大圆角画框</span><span class="chip">圆角播放三角</span><span class="chip">WCAG AA 对比度</span><span class="chip">矢量 SVG 源文件</span></div>
+  </div>
+</div></div></header>
+
+<section id="concept"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">01</span><h2>设计概念</h2><span class="sec-desc">Concept &amp; Rationale</span></div>
+  <div class="grid g3">
+    <div class="card"><div class="concept-icon">▣</div><h3>取景框 / Frame</h3><p>大圆角方形呼应产品的大圆角卡片与 radius token（28% 圆角率）。它是一块屏幕、一帧胶片，也是「观」的边界。</p></div>
+    <div class="card"><div class="concept-icon">▶</div><h3>播放 / Play</h3><p>圆角三角不做直角尖刺，与整体几何语言统一。三角略向左做光学居中，抵消右侧光束带来的视觉重量。</p></div>
+    <div class="card"><div class="concept-icon">✦</div><h3>光束 / Light</h3><p>从三角尖角展开的品牌绿光带被裁切在画框内，形成「光从画面里透出来」的动势 —— 这是「影」，也是与普通播放图标拉开差距的记忆点。</p></div>
+  </div>
+</div></section>
+
+<section id="lockup"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">02</span><h2>主标识组合</h2><span class="sec-desc">Primary Lockups</span></div>
+  <div class="grid g2">
+    <div class="card"><div class="card-label"><span>深色背景 · 首选</span><span>Lockup / Dark</span></div>
+      <div class="stage stage-dark lockup-stage"><img src="guanying-lockup.svg" alt="观影深色横版标识"></div>
+      <p class="card-note">图形与字标横向组合，字标用 800 字重、4px 字距；英文副标 600 字重、7.5px 字距。用于启动页、关于页、官网头部。</p></div>
+    <div class="card"><div class="card-label"><span>浅色背景</span><span>Lockup / Light</span></div>
+      <div class="stage stage-light lockup-stage"><img src="guanying-lockup-light.svg" alt="观影浅色横版标识"></div>
+      <p class="card-note">仅字标墨色切换为 #17171F / #5C5C70，图形标配色恒定不变，保证跨平台品牌识别一致。</p></div>
+  </div>
+</div></section>
+
+<section id="variants"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">03</span><h2>图形标与变体</h2><span class="sec-desc">Mark &amp; Variants</span></div>
+  <div class="grid g4">
+    <div class="card"><div class="card-label"><span>主版</span><span>Primary</span></div><div class="stage stage-dark mark-stage"><img src="guanying-mark.svg" alt="主版图形标"></div><p class="card-note">默认使用。深色或中性背景上的首选形式。</p></div>
+    <div class="card"><div class="card-label"><span>白色单色</span><span>Mono / White</span></div><div class="stage stage-elev mark-stage"><img src="guanying-mark-mono-light.svg" alt="反白单色标"></div><p class="card-note">三角为负空间挖空。用于水印、压印、深色界面反白。</p></div>
+    <div class="card"><div class="card-label"><span>蓝色单色</span><span>Mono / Blue</span></div><div class="stage stage-light mark-stage"><img src="guanying-mark-mono-dark.svg" alt="深色单色标"></div><p class="card-note">单色印刷、发票、传真等受限输出场景，使用品牌蓝。</p></div>
+    <div class="card"><div class="card-label"><span>App 图标</span><span>App Icon</span></div><div class="stage stage-dark mark-stage icon-stage"><img src="guanying-app-icon.svg" alt="App 图标"></div><p class="card-note">含 #0A0A10 底色与 64px 安全边距，可直接导出各密度位图。</p></div>
+  </div>
+</div></section>
+
+<section id="system"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">04</span><h2>构造与规范</h2><span class="sec-desc">Construction &amp; Rules</span></div>
+  <div class="construct">
+    <div class="construct-fig"><svg viewBox="0 0 420 420" width="100%" aria-label="标识构造图">
+      <rect x="10" y="10" width="400" height="400" rx="16" fill="none" stroke="#2C2C3A" stroke-dasharray="5 6"/>
+      <g transform="translate(18 18) scale(0.75)">
+        <clipPath id="cc"><path d="M 160 32 H 352 C 422.6 32 480 89.4 480 160 V 352 C 480 422.6 422.6 480 352 480 H 160 C 89.4 480 32 422.6 32 352 V 160 C 32 89.4 89.4 32 160 32 Z"/></clipPath>
+        <path d="M 160 32 H 352 C 422.6 32 480 89.4 480 160 V 352 C 480 422.6 422.6 480 352 480 H 160 C 89.4 480 32 422.6 32 352 V 160 C 32 89.4 89.4 32 160 32 Z" fill="#2F6BFF"/>
+        <g clip-path="url(#cc)">
+          <path d="M 322 226 L 480 150 L 480 362 L 322 286 Z" fill="#00D68C"/>
+          <path d="M 322 226 L 480 150 L 480 196 L 322 248 Z" fill="#FFFFFF" opacity=".12"/>
+        </g>
+        <path d="M 214 176 L 352 256 L 214 336 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="20" stroke-linejoin="round"/>
+      </g>
+      <g fill="none" stroke="#F6F6FA" stroke-opacity=".35" stroke-width="1"><circle cx="210" cy="210" r="168"/><line x1="42" y1="210" x2="378" y2="210"/><line x1="210" y1="42" x2="210" y2="378"/></g>
+      <text x="18" y="404" fill="#707085" font-family="monospace" font-size="11">safe area = 32 / 512 = 6.25%</text>
+      <text x="388" y="34" fill="#707085" font-family="monospace" font-size="11" text-anchor="end">R = 128 / 448 = 28%</text>
+    </svg></div>
+    <dl>
+      <div class="spec-row"><dt>画框尺寸</dt><dd>448 × 448 / 512 画布</dd></div>
+      <div class="spec-row"><dt>圆角半径</dt><dd>128（28% of 448）</dd></div>
+      <div class="spec-row"><dt>安全留白</dt><dd>四边 32（6.25%）</dd></div>
+      <div class="spec-row"><dt>品牌三色</dt><dd>#2F6BFF / #FFFFFF / #00D68C</dd></div>
+      <div class="spec-row"><dt>三角圆角</dt><dd>20 单位（stroke-linejoin: round）</dd></div>
+      <div class="spec-row"><dt>色彩构成</dt><dd>蓝 65% / 绿 22% / 白 13%（约）</dd></div>
+      <div class="spec-row"><dt>图形标最小尺寸</dt><dd>24 px（数字）/ 6 mm（印刷）</dd></div>
+      <div class="spec-row"><dt>组合标最小尺寸</dt><dd>120 px 宽（数字）</dd></div>
+      <div class="spec-row"><dt>字标字体</dt><dd>PingFang SC / 800 / +4 字距</dd></div>
+    </dl>
+  </div>
+
+  <div class="grid g2" style="margin-top:36px">
+    <div class="card"><div class="card-label"><span>最小尺寸验证</span><span>Minimum Size</span></div>
+      <div class="min-sizes">
+        <div class="min-item"><img src="guanying-mark.svg" style="width:24px;height:24px" alt=""><span>24px</span></div>
+        <div class="min-item"><img src="guanying-mark.svg" style="width:36px;height:36px" alt=""><span>36px</span></div>
+        <div class="min-item"><img src="guanying-mark.svg" style="width:48px;height:48px" alt=""><span>48px</span></div>
+        <div class="min-item"><img src="guanying-mark.svg" style="width:64px;height:64px" alt=""><span>64px</span></div>
+      </div>
+      <p class="card-note">24px 下绿色光束与白色高光自然收敛，主剪影（画框 + 三角）仍完整可读。</p></div>
+    <div class="card"><div class="card-label"><span>使用准则</span><span>Do &amp; Don't</span></div>
+      <div class="rule-list">
+        <div class="rule"><span class="rule-badge ok">✓</span><div><strong>保持三色平涂</strong><p>蓝画框、绿光束、白三角，不引入第四种色或额外渐变。</p></div></div>
+        <div class="rule"><span class="rule-badge ok">✓</span><div><strong>深色优先</strong><p>首选 #0A0A10 / #101018 背景；浅底时切换浅色字标文件。</p></div></div>
+        <div class="rule"><span class="rule-badge no">×</span><div><strong>禁止拉伸、旋转、换渐变色</strong><p>不得压扁、镜像三角或用非品牌色重着色。</p></div></div>
+        <div class="rule"><span class="rule-badge no">×</span><div><strong>禁止低对比叠加</strong><p>不在高亮照片或强纹理上直接放彩色标，改用白色单色版。</p></div></div>
+      </div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><span class="sec-num">05</span><h2>色彩与字体</h2><span class="sec-desc">Color &amp; Typography</span></div>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch-color" style="background:#2F6BFF"></div><div class="swatch-meta"><div class="swatch-name">Blue · 主色</div><div class="swatch-hex">#2F6BFF</div></div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#FFFFFF;border-bottom:1px solid #2C2C3A"></div><div class="swatch-meta"><div class="swatch-name">White · 焦点</div><div class="swatch-hex">#FFFFFF</div></div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#00D68C"></div><div class="swatch-meta"><div class="swatch-name">Green · 强调</div><div class="swatch-hex">#00D68C</div></div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#0A0A10;border-bottom:1px solid #2C2C3A"></div><div class="swatch-meta"><div class="swatch-name">Background · 中性</div><div class="swatch-hex">#0A0A10</div></div></div>
+  </div>
+  <div class="tri-bar">
+    <div style="background:#2F6BFF;color:#FFFFFF">BLUE <b>#2F6BFF</b></div>
+    <div style="background:#FFFFFF;color:#17171F">WHITE <b>#FFFFFF</b></div>
+    <div style="background:#00D68C;color:#0A0A10">GREEN <b>#00D68C</b></div>
+  </div>
+  <p class="card-note">蓝与绿已同步为 <code style="font-family:var(--mono);color:var(--text-2)">packages/design/src/index.ts</code> 的 primary / accent token，品牌与界面同源；#0A0A10 为中性承载底色，不计入品牌三色。白三角在蓝底上对比度约 4.4:1，满足图形元素 3:1 要求。</p>
+  <div class="card" style="margin-top:22px"><div class="card-label"><span>字标</span><span>Wordmark</span></div>
+    <div class="type-card"><p class="type-big">观影</p><p class="type-en">GUANYING</p></div>
+    <p class="card-note">中文：PingFang SC / Hiragino Sans GB / Noto Sans CJK SC，字重 800，字距 +4。英文副标：Inter / Helvetica Neue，字重 600，字距 +7.5。正文 #A6A6BA 于 #0A0A10 上对比度约 8.6:1，满足 WCAG AA。</p></div>
+</div></section>
+
+<section id="apply"><div class="wrap">
+  <div class="sec-head"><span class="sec-num">06</span><h2>应用预览</h2><span class="sec-desc">In Context</span></div>
+  <div class="grid g3">
+    <div class="card" style="padding:14px"><div class="card-label" style="padding:0 8px"><span>桌面端侧边栏</span><span>Desktop</span></div>
+      <div class="app-desktop"><div class="sidebar-fake"><div class="brand-fake"><img src="guanying-mark.svg" alt="">观影</div>
+        <div class="nav-fake"><div class="on">首页</div><div>媒体库</div><div>搜索</div><div>服务器</div></div></div>
+        <div class="main-fake"><div class="bar-fake"></div><div class="posters-fake"><i></i><i></i><i></i><i></i></div></div></div></div>
+    <div class="card" style="padding:14px"><div class="card-label" style="padding:0 8px"><span>移动端桌面图标</span><span>App Icon</span></div>
+      <div class="app-phone"><div class="phone-screen"><img src="guanying-app-icon.svg" alt=""></div></div></div>
+    <div class="card" style="padding:14px"><div class="card-label" style="padding:0 8px"><span>启动屏</span><span>Splash</span></div>
+      <div class="app-splash"><img src="guanying-mark.svg" alt=""></div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <strong>交付文件</strong> · assets/brand/
+  <ul class="filelist">
+    <li><b>guanying-mark.svg</b> — 主版图形标</li>
+    <li><b>guanying-mark-mono-light.svg</b> — 白色单色</li>
+    <li><b>guanying-mark-mono-dark.svg</b> — 蓝色单色</li>
+    <li><b>guanying-app-icon.svg</b> — 应用图标（含底）</li>
+    <li><b>guanying-lockup.svg</b> — 横版组合（深底）</li>
+    <li><b>guanying-lockup-light.svg</b> — 横版组合（浅底）</li>
+  </ul>
+  <p style="margin-top:18px;color:var(--text-3);font-size:12px">PNG 导出：guanying-mark-512 / -1024.png（透明底）、guanying-app-icon-512 / -1024.png（含深色底，1024 用于应用商店与 Expo icon）。</p>
+  <p style="margin-top:14px;color:var(--text-2);font-size:12px">已接入：桌面端侧边栏品牌位（apps/desktop/public/brand-mark.svg）、移动端 Expo icon（apps/mobile/assets/icon.png）；设计 token 的 primary / accent 已同步为品牌蓝绿。移动端下次 <code style="font-family:var(--mono)">expo prebuild</code> 后图标生效。</p>
+  <p style="margin-top:18px;color:var(--text-3)">UI Designer · 观影 Guanying Brand Identity v1.0 · 2026-12-12</p>
+</div></footer>
+
+</body>
+</html>

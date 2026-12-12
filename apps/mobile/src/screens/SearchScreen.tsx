@@ -1,13 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { MediaItem } from '@guanying/core';
-import { darkColors as C, fontSize, radius, spacing } from '@guanying/design';
+import { fontSize, radius, spacing, type ThemeColors } from '@guanying/design';
 import { useSession } from '../session';
-import { MediaCard, StateView } from '../components';
+import { useTheme } from '../theme';
+import { useLayout, type LayoutInfo } from '../layout';
+import { MediaCard, StateView, ThemeToggle } from '../components';
 
 export default function SearchScreen({ navigation }: any) {
   const { client } = useSession();
+  const { colors: C } = useTheme();
+  const L = useLayout();
+  const styles = useMemo(() => makeStyles(C, L), [C, L]);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -37,7 +42,10 @@ export default function SearchScreen({ navigation }: any) {
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Text style={styles.title}>搜索</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>搜索</Text>
+          <ThemeToggle />
+        </View>
         <View style={styles.inputWrap}>
           <Ionicons name="search" size={18} color={C.textMuted} />
           <TextInput
@@ -57,17 +65,19 @@ export default function SearchScreen({ navigation }: any) {
       <StateView loading={loading} empty={searched && !results.length && !loading} />
       {!loading && results.length ? (
         <FlatList
+          key={`grid-${L.columns}`}
           data={results}
-          numColumns={2}
+          numColumns={L.columns}
           keyExtractor={(item) => item.Id}
           contentContainerStyle={styles.grid}
-          columnWrapperStyle={styles.row}
+          columnWrapperStyle={{ gap: L.gap }}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <MediaCard
               item={item}
               client={client!}
-              width={(160 - spacing.md) / 2}
+              width={L.cardWidth}
+              gap={0}
               onPress={() => navigation.navigate('Detail', { itemId: item.Id })}
             />
           )}
@@ -83,24 +93,45 @@ export default function SearchScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.background },
-  header: { paddingHorizontal: spacing.xl, paddingTop: 56, paddingBottom: spacing.md },
-  title: { color: C.text, fontSize: 22, fontWeight: '800', marginBottom: spacing.lg },
-  inputWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: C.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: C.border,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 12,
-  },
-  input: { flex: 1, color: C.text, fontSize: fontSize.md },
-  grid: { paddingHorizontal: spacing.xl, paddingBottom: 40 },
-  row: { justifyContent: 'space-between' },
-  hint: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingBottom: 80 },
-  hintText: { color: C.textMuted, fontSize: fontSize.sm },
-});
+function makeStyles(C: ThemeColors, L: LayoutInfo) {
+  return StyleSheet.create({
+    root: { flex: 1, backgroundColor: C.background },
+    header: {
+      paddingHorizontal: L.gutter,
+      paddingTop: L.topInset + (L.isTablet ? 20 : 12),
+      paddingBottom: spacing.md,
+      maxWidth: L.contentMax,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: spacing.lg,
+    },
+    title: { color: C.text, fontSize: L.isTablet ? 26 : 22, fontWeight: '800' },
+    inputWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: C.surface,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: C.border,
+      paddingHorizontal: spacing.md,
+      paddingVertical: 12,
+      maxWidth: 720,
+    },
+    input: { flex: 1, color: C.text, fontSize: fontSize.md },
+    grid: {
+      paddingHorizontal: L.gutter,
+      paddingBottom: 40,
+      maxWidth: L.contentMax,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    hint: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingBottom: 80 },
+    hintText: { color: C.textMuted, fontSize: fontSize.sm },
+  });
+}

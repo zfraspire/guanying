@@ -6,3 +6,6 @@ apps/mobile/android/
 .workbuddy/
 *.log
 .DS_Store
+*.miora
+__pycache__/
+*.pyc

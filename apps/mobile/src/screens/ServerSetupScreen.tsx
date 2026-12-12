@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -11,13 +11,19 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { StatusBar } from 'expo-status-bar';
 import type { ServerConfig } from '@guanying/core';
-import { darkColors as C, radius, fontSize, spacing } from '@guanying/design';
+import { radius, fontSize, spacing, type ThemeColors } from '@guanying/design';
 import { useSession } from '../session';
+import { useTheme } from '../theme';
+import { useLayout, type LayoutInfo } from '../layout';
+import { BrandMark } from '../BrandLogo';
+import { ThemeToggle } from '../components';
 
 export default function ServerSetupScreen() {
   const { connect } = useSession();
+  const { colors: C } = useTheme();
+  const L = useLayout(false);
+  const styles = useMemo(() => makeStyles(C, L), [C, L]);
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
@@ -55,12 +61,10 @@ export default function ServerSetupScreen() {
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar style="light" />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <View style={styles.topRow}><ThemeToggle /></View>
         <View style={styles.hero}>
-          <View style={styles.logo}>
-            <Ionicons name="play" size={30} color="#fff" />
-          </View>
+          <BrandMark size={L.isTablet ? 104 : 84} />
           <Text style={styles.brand}>观影</Text>
           <Text style={styles.tagline}>你的影音，一触即达</Text>
         </View>
@@ -126,6 +130,9 @@ function Field({
   secure?: boolean;
   autoCapitalize?: 'none' | 'sentences';
 }) {
+  const { colors: C } = useTheme();
+  const L = useLayout(false);
+  const styles = useMemo(() => makeStyles(C, L), [C, L]);
   return (
     <>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -143,58 +150,57 @@ function Field({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.background },
-  scroll: { padding: spacing.xl, paddingTop: 72, flexGrow: 1 },
-  hero: { alignItems: 'center', marginBottom: spacing.xxl },
-  logo: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.lg,
-    backgroundColor: C.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: C.primary,
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-  },
-  brand: { color: C.text, fontSize: 34, fontWeight: '800', marginTop: spacing.lg, letterSpacing: 1 },
-  tagline: { color: C.textMuted, fontSize: fontSize.sm, marginTop: 4 },
-  card: {
-    backgroundColor: C.surface,
-    borderRadius: radius.lg,
-    padding: spacing.xl,
-    borderWidth: 1,
-    borderColor: C.border,
-  },
-  cardTitle: { color: C.text, fontSize: fontSize.lg, fontWeight: '700' },
-  cardHint: { color: C.textMuted, fontSize: fontSize.xs, marginTop: 4, marginBottom: spacing.lg },
-  fieldLabel: { color: C.textSecondary, fontSize: fontSize.xs, marginBottom: 6, marginTop: spacing.md },
-  input: {
-    backgroundColor: C.backgroundElevated,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: C.border,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 13,
-    color: C.text,
-    fontSize: fontSize.md,
-  },
-  segment: { flexDirection: 'row', backgroundColor: C.backgroundElevated, borderRadius: radius.sm, padding: 4, marginTop: 2 },
-  segmentItem: { flex: 1, paddingVertical: 10, borderRadius: radius.xs, alignItems: 'center' },
-  segmentActive: { backgroundColor: C.primary },
-  segmentText: { color: C.textMuted, fontSize: fontSize.sm, fontWeight: '600' },
-  segmentTextActive: { color: '#fff' },
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: spacing.lg },
-  errorText: { color: C.danger, fontSize: fontSize.xs, flex: 1 },
-  button: {
-    backgroundColor: C.primary,
-    borderRadius: radius.md,
-    paddingVertical: 15,
-    alignItems: 'center',
-    marginTop: spacing.xl,
-  },
-  buttonText: { color: '#fff', fontWeight: '700', fontSize: fontSize.md },
-  footnote: { textAlign: 'center', color: C.textMuted, fontSize: fontSize.xs, marginTop: spacing.xl },
-});
+function makeStyles(C: ThemeColors, L: LayoutInfo) {
+  return StyleSheet.create({
+    root: { flex: 1, backgroundColor: C.background },
+    scroll: {
+      padding: L.gutter,
+      paddingTop: L.topInset + 20,
+      paddingBottom: 40,
+      flexGrow: 1,
+      maxWidth: 640,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    topRow: { alignItems: 'flex-end' },
+    hero: { alignItems: 'center', marginBottom: spacing.xxl, marginTop: L.isTablet ? 32 : 16 },
+    brand: { color: C.text, fontSize: L.isTablet ? 40 : 34, fontWeight: '800', marginTop: spacing.lg, letterSpacing: 1 },
+    tagline: { color: C.textMuted, fontSize: fontSize.sm, marginTop: 4 },
+    card: {
+      backgroundColor: C.surface,
+      borderRadius: radius.lg,
+      padding: L.isTablet ? spacing.xxl : spacing.xl,
+      borderWidth: 1,
+      borderColor: C.border,
+    },
+    cardTitle: { color: C.text, fontSize: fontSize.lg, fontWeight: '700' },
+    cardHint: { color: C.textMuted, fontSize: fontSize.xs, marginTop: 4, marginBottom: spacing.lg },
+    fieldLabel: { color: C.textSecondary, fontSize: fontSize.xs, marginBottom: 6, marginTop: spacing.md },
+    input: {
+      backgroundColor: C.backgroundElevated,
+      borderRadius: radius.sm,
+      borderWidth: 1,
+      borderColor: C.border,
+      paddingHorizontal: spacing.md,
+      paddingVertical: 13,
+      color: C.text,
+      fontSize: fontSize.md,
+    },
+    segment: { flexDirection: 'row', backgroundColor: C.backgroundElevated, borderRadius: radius.sm, padding: 4, marginTop: 2 },
+    segmentItem: { flex: 1, paddingVertical: 10, borderRadius: radius.xs, alignItems: 'center' },
+    segmentActive: { backgroundColor: C.primary },
+    segmentText: { color: C.textMuted, fontSize: fontSize.sm, fontWeight: '600' },
+    segmentTextActive: { color: '#fff' },
+    errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: spacing.lg },
+    errorText: { color: C.danger, fontSize: fontSize.xs, flex: 1 },
+    button: {
+      backgroundColor: C.primary,
+      borderRadius: radius.md,
+      paddingVertical: 15,
+      alignItems: 'center',
+      marginTop: spacing.xl,
+    },
+    buttonText: { color: '#fff', fontWeight: '700', fontSize: fontSize.md },
+    footnote: { textAlign: 'center', color: C.textMuted, fontSize: fontSize.xs, marginTop: spacing.xl },
+  });
+}

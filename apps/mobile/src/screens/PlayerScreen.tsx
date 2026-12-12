@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -9,12 +9,17 @@ import {
 import { Audio, Video, ResizeMode } from 'expo-av';
 import { Ionicons } from '@expo/vector-icons';
 import type { PlaybackSource } from '@guanying/core';
-import { darkColors as C, fontSize, spacing } from '@guanying/design';
+import { fontSize, spacing, type ThemeColors } from '@guanying/design';
 import { useSession } from '../session';
+import { useTheme } from '../theme';
+import { useLayout, type LayoutInfo } from '../layout';
 
 export default function PlayerScreen({ route, navigation }: any) {
   const { itemId } = route.params as { itemId: string };
   const { client } = useSession();
+  const { colors: C } = useTheme();
+  const L = useLayout(false);
+  const styles = useMemo(() => makeStyles(C, L), [C, L]);
   const [source, setSource] = useState<PlaybackSource | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,28 +89,30 @@ export default function PlayerScreen({ route, navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#000' },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: 50,
-    paddingBottom: spacing.md,
-    backgroundColor: C.background,
-  },
-  barTitle: { color: C.text, fontSize: fontSize.md, fontWeight: '600', flex: 1, textAlign: 'center' },
-  video: { flex: 1, width: '100%' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
-  errorText: { color: C.textMuted, fontSize: fontSize.sm, textAlign: 'center', paddingHorizontal: spacing.xl },
-  audioIcon: {
-    width: 96,
-    height: 96,
-    borderRadius: 28,
-    backgroundColor: C.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  audioText: { color: C.textSecondary, fontSize: fontSize.sm },
-});
+function makeStyles(C: ThemeColors, L: LayoutInfo) {
+  return StyleSheet.create({
+    root: { flex: 1, backgroundColor: '#000' },
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: L.gutter,
+      paddingTop: L.topInset + 12,
+      paddingBottom: spacing.md,
+      backgroundColor: C.background,
+    },
+    barTitle: { color: C.text, fontSize: fontSize.md, fontWeight: '600', flex: 1, textAlign: 'center' },
+    video: { flex: 1, width: '100%' },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
+    errorText: { color: C.textMuted, fontSize: fontSize.sm, textAlign: 'center', paddingHorizontal: spacing.xl },
+    audioIcon: {
+      width: 96,
+      height: 96,
+      borderRadius: 28,
+      backgroundColor: C.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    audioText: { color: C.textSecondary, fontSize: fontSize.sm },
+  });
+}

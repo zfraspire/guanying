@@ -2,16 +2,24 @@
   "expo": {
     "name": "观影",
     "slug": "guanying",
-    "version": "0.1.0",
-    "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "version": "0.2.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/brand-mark.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F6FA"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.guanying.media"
     },
     "android": {
       "package": "com.guanying.media",
-      "edgeToEdgeEnabled": true
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#2F6BFF"
+      }
     },
     "extra": {
       "eas": {

@@ -1,14 +1,20 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import type { MediaLibrary } from '@guanying/core';
-import { darkColors as C, fontSize, radius, spacing } from '@guanying/design';
+import { fontSize, radius, spacing, type ThemeColors } from '@guanying/design';
 import { useSession } from '../session';
-import { StateView } from '../components';
+import { useTheme } from '../theme';
+import { useLayout, type LayoutInfo } from '../layout';
+import { BrandMark } from '../BrandLogo';
+import { StateView, ThemeToggle } from '../components';
 
 export default function LibraryTabScreen({ navigation }: any) {
   const { client } = useSession();
+  const { colors: C } = useTheme();
+  const L = useLayout();
+  const styles = useMemo(() => makeStyles(C, L), [C, L]);
   const [libraries, setLibraries] = useState<MediaLibrary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,18 +34,29 @@ export default function LibraryTabScreen({ navigation }: any) {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
+  const columns = L.isTablet ? (L.isLarge ? 3 : 2) : 1;
+
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Text style={styles.title}>媒体库</Text>
-        <Text style={styles.sub}>共 {libraries.length} 个库</Text>
+        <View style={styles.headerLeft}>
+          <BrandMark size={L.isTablet ? 38 : 32} />
+          <View>
+            <Text style={styles.title}>媒体库</Text>
+            <Text style={styles.sub}>共 {libraries.length} 个库</Text>
+          </View>
+        </View>
+        <ThemeToggle />
       </View>
       <StateView loading={loading} error={error} onRetry={load} empty={!loading && !error && !libraries.length} />
       {!loading && !error ? (
         <FlatList
+          key={`libs-${columns}`}
           data={libraries}
+          numColumns={columns}
           keyExtractor={(item) => item.Id}
           contentContainerStyle={styles.list}
+          columnWrapperStyle={columns > 1 ? { gap: L.gap } : undefined}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <TouchableOpacity
@@ -67,32 +84,53 @@ export default function LibraryTabScreen({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.background },
-  header: { paddingHorizontal: spacing.xl, paddingTop: 56, paddingBottom: spacing.lg },
-  title: { color: C.text, fontSize: 22, fontWeight: '800' },
-  sub: { color: C.textMuted, fontSize: fontSize.xs, marginTop: 4 },
-  list: { paddingHorizontal: spacing.xl, paddingBottom: 40 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: C.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    borderWidth: 1,
-    borderColor: C.border,
-  },
-  icon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: C.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: { flex: 1 },
-  name: { color: C.text, fontSize: fontSize.md, fontWeight: '600' },
-  count: { color: C.textMuted, fontSize: fontSize.xs, marginTop: 3 },
-});
+function makeStyles(C: ThemeColors, L: LayoutInfo) {
+  const columns = L.isTablet ? (L.isLarge ? 3 : 2) : 1;
+  return StyleSheet.create({
+    root: { flex: 1, backgroundColor: C.background },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: L.gutter,
+      paddingTop: L.topInset + (L.isTablet ? 20 : 12),
+      paddingBottom: spacing.lg,
+      maxWidth: L.contentMax,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    title: { color: C.text, fontSize: L.isTablet ? 26 : 22, fontWeight: '800' },
+    sub: { color: C.textMuted, fontSize: fontSize.xs, marginTop: 4 },
+    list: {
+      paddingHorizontal: L.gutter,
+      paddingBottom: 40,
+      maxWidth: L.contentMax,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    row: {
+      flex: columns > 1 ? 1 : undefined,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      backgroundColor: C.surface,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      marginBottom: spacing.sm,
+      borderWidth: 1,
+      borderColor: C.border,
+    },
+    icon: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      backgroundColor: C.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    text: { flex: 1 },
+    name: { color: C.text, fontSize: fontSize.md, fontWeight: '600' },
+    count: { color: C.textMuted, fontSize: fontSize.xs, marginTop: 3 },
+  });
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">观影 Guanying — 品牌图形标</title>
+  <desc id="desc">蓝色大圆角画框，绿色投影光束与白色圆角播放三角构成的三色标识。</desc>
+  <defs>
+    <!-- 三色体系：蓝（画框）/ 绿（光束）/ 白（三角与字标） -->
+    <!-- 品牌蓝 #2F6BFF：三色体系主色，纯色平涂 -->
+    <linearGradient id="brandGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2F6BFF"/>
+      <stop offset="1" stop-color="#2F6BFF"/>
+    </linearGradient>
+    <!-- 品牌绿 #00D68C：投影光束，纯色平涂 -->
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00D68C"/>
+      <stop offset="1" stop-color="#00D68C"/>
+    </linearGradient>
+    <!-- 大圆角画框：448×448，圆角 128（28%），安全留白 32 -->
+    <path id="frame" d="M 160 32 H 352 C 422.6 32 480 89.4 480 160 V 352 C 480 422.6 422.6 480 352 480 H 160 C 89.4 480 32 422.6 32 352 V 160 C 32 89.4 89.4 32 160 32 Z"/>
+    <clipPath id="frameClip"><use href="#frame" xlink:href="#frame"/></clipPath>
+  </defs>
+
+  <use href="#frame" xlink:href="#frame" fill="url(#brandGradient)"/>
+
+  <g clip-path="url(#frameClip)">
+    <!-- 绿色投影光束：从画面中透出，被画框裁切，不破坏图标外轮廓 -->
+    <path d="M 322 226 L 480 150 L 480 362 L 322 286 Z" fill="url(#beam)"/>
+    <path d="M 322 226 L 480 150 L 480 196 L 322 248 Z" fill="#FFFFFF" opacity="0.12"/>
+  </g>
+
+  <!-- 圆角播放三角：stroke-linejoin 做 20 单位圆角，与「大圆角」语言统一 -->
+  <path d="M 214 176 L 352 256 L 214 336 Z"
+        fill="#FFFFFF" stroke="#FFFFFF" stroke-width="20" stroke-linejoin="round"/>
+</svg>

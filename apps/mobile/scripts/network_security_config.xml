@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <!-- 家庭影音服务器常以 http://192.168.x.x:8096 明文访问；
+       Android 17 起 android:usesCleartextTraffic 被弃用，必须显式使用网络安全配置。 -->
+  <base-config cleartextTrafficPermitted="true">
+    <trust-anchors>
+      <certificates src="system" />
+      <certificates src="user" />
+    </trust-anchors>
+  </base-config>
+</network-security-config>

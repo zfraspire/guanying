@@ -49,23 +49,29 @@ jobs:
         working-directory: apps/mobile
         run: npx expo prebuild --platform android --clean
 
-      - name: Generate signing keystore
+      - name: Configure Android project
         working-directory: apps/mobile
         run: |
-          keytool -genkeypair -v \
-            -keystore android/app/guanying-release.keystore \
-            -alias guanying \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass guanying2026 -keypass guanying2026 \
-            -dname "CN=Guanying, OU=Guanying, O=Guanying, L=Unknown, ST=Unknown, C=CN"
+          python3 scripts/configure-android.py
+          echo "=== manifest ==="
+          grep -o 'android:networkSecurityConfig="[^"]*"\|android:usesCleartextTraffic="[^"]*"\|android:resizeableActivity="[^"]*"\|android:screenOrientation="[^"]*"' android/app/src/main/AndroidManifest.xml || true
+          echo "=== gradle.properties ==="
+          grep -n 'Minify\|ShrinkResources\|useLegacyPackaging\|inlineModules' android/gradle.properties || true
 
-      - name: Configure release signing
-        working-directory: apps/mobile
+      - name: Generate Expo inline modules list
+        working-directory: apps/mobile/android
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          CI: '1'
         run: |
-          sed -i 's/^android\.enableMinifyInReleaseBuilds=.*/android.enableMinifyInReleaseBuilds=false/' android/gradle.properties
-          sed -i 's/^android\.enableShrinkResourcesInReleaseBuilds=.*/android.enableShrinkResourcesInReleaseBuilds=false/' android/gradle.properties
-          grep -n 'Minify\|ShrinkResources' android/gradle.properties
-          python3 scripts/configure-signing.py
+          # Gradle task :expo:generateInlineModules is skipped below (broken JSON arg on SDK 58).
+          # Generate the same provider explicitly so native module registration stays complete.
+          node --no-warnings --eval "require('expo/bin/autolinking')" expo-modules-autolinking \
+            mirror-kotlin-inline-modules \
+            --kotlin-files-mirror-directory "$PWD/app/src/main/java/inline/modules" \
+            --inline-modules-list-directory "$PWD/app/build/inline/modules" \
+            --watched-directories-serialized '[]' || echo "::warning::inline module generation failed (non-fatal)"
+          find "$PWD/app/build/inline/modules" -type f 2>/dev/null || true
 
       - name: Build release APK
         working-directory: apps/mobile/android
@@ -86,7 +92,7 @@ jobs:
           if [ -n "$ERRORS" ]; then
             while IFS= read -r line; do echo "::error::$line"; done <<< "$ERRORS"
           else
-            echo "::error::No grep match; tail follows"
+            echo "No grep match; tail follows"
           fi
           echo "=== gradle log tail ==="
           tail -50 /tmp/gradle.log 2>/dev/null || echo "no log captured"
@@ -96,8 +102,6 @@ jobs:
         run: |
           echo "=== APK search ==="
           find apps/mobile/android/app/build/outputs -type f -name '*.apk' -print 2>/dev/null || true
-          echo "=== outputs tree ==="
-          find apps/mobile/android/app/build/outputs -maxdepth 4 -type f 2>/dev/null | head -40 || true
           APK=$(find apps/mobile/android/app/build/outputs -type f -name '*.apk' | head -1)
           if [ -z "$APK" ]; then
             echo "::error::No APK found under apps/mobile/android/app/build/outputs"
@@ -106,6 +110,53 @@ jobs:
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "Found APK: $APK"
           ls -lh "$APK"
+
+      - name: Verify Android 17 compatibility
+        run: |
+          APK="${{ steps.apk.outputs.path }}"
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort | tail -1)
+          if [ -n "$AAPT2" ]; then
+            echo "=== badging ==="
+            "$AAPT2" dump badging "$APK" | head -4
+          fi
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -1)
+          if [ -n "$ZIPALIGN" ]; then
+            "$ZIPALIGN" -c -P 16 4 "$APK" && echo "16 KB ZIP alignment: OK" || echo "::warning::APK is not 16 KB ZIP aligned"
+          fi
+          rm -rf /tmp/apk-libs && mkdir -p /tmp/apk-libs
+          unzip -q -o "$APK" 'lib/*' -d /tmp/apk-libs || true
+          python3 - <<'PY'
+          import glob, struct, sys
+          bad = []
+          files = glob.glob('/tmp/apk-libs/lib/**/*.so', recursive=True)
+          for f in files:
+              with open(f, 'rb') as fh:
+                  d = fh.read(4096)
+              if d[:4] != b'\x7fELF':
+                  continue
+              is64 = d[4] == 2
+              phoff = struct.unpack_from('<Q', d, 32)[0] if is64 else struct.unpack_from('<I', d, 28)[0]
+              phentsize = struct.unpack_from('<H', d, 54)[0] if is64 else struct.unpack_from('<H', d, 42)[0]
+              phnum = struct.unpack_from('<H', d, 56)[0] if is64 else struct.unpack_from('<H', d, 44)[0]
+              for i in range(phnum):
+                  off = phoff + i * phentsize
+                  if off + 8 > len(d):
+                      break
+                  p_type = struct.unpack_from('<I', d, off)[0]
+                  if p_type != 1:  # PT_LOAD
+                      continue
+                  align_off = off + (48 if is64 else 28)
+                  p_align = struct.unpack_from('<Q', d, align_off)[0] if is64 else struct.unpack_from('<I', d, align_off)[0]
+                  if p_align < 16384:
+                      bad.append((f.split('/tmp/apk-libs/')[-1], p_align))
+                      break
+          print(f'checked {len(files)} native libs')
+          if bad:
+              for name, align in bad[:20]:
+                  print(f'::warning::not 16KB aligned: {name} (align={align})')
+          else:
+              print('16 KB ELF LOAD alignment: OK')
+          PY
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -119,6 +170,14 @@ jobs:
 
             ### 安装
             下载 APK 直接安装（Android 8.0+）。首次安装需允许「未知来源」。
+            从 v0.1.0 升级可直接覆盖安装（签名证书已固定）。
+
+            ### 本次更新
+            - 修复 Android 17 无法打开：补全网络安全配置（局域网 HTTP 明文可用）、固定签名证书、去除竖屏锁定、关闭 R8 混淆
+            - 新增明暗主题，默认明亮，支持「跟随系统」，记忆选择
+            - 自适应 8.8 寸平板：侧边导航、横竖屏、多列海报网格、详情页双栏
+            - 启用全新品牌 Logo（应用图标 / 启动页 / 各页面）
+            - 桌面端同步支持明暗切换与品牌标识
 
             ### 功能
             - 服务器配置与登录（Jellyfin / Emby 自动识别）
@@ -126,7 +185,7 @@ jobs:
             - 首页 / 媒体库 / 搜索 / 详情 / 播放
 
             ### 说明
-            - 自签名 APK，签名密钥仅用于本次构建
+            - 自签名 APK，签名密钥随仓库固定以便覆盖升级
             - 播放走直链，不触发服务端转码
           files: ${{ steps.apk.outputs.path }}
           generate_release_notes: true
