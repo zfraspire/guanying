@@ -128,7 +128,9 @@ jobs:
           python3 - <<'PY'
           import glob, struct, sys
           bad = []
-          files = glob.glob('/tmp/apk-libs/lib/**/*.so', recursive=True)
+          # 16 KB 页设备均为 64 位，只校验 64 位 ABI 的原生库
+          files = [f for f in glob.glob('/tmp/apk-libs/lib/**/*.so', recursive=True)
+                   if '/arm64-v8a/' in f or '/x86_64/' in f]
           for f in files:
               with open(f, 'rb') as fh:
                   d = fh.read(4096)
