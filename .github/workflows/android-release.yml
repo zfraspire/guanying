@@ -62,9 +62,10 @@ jobs:
       - name: Configure release signing
         working-directory: apps/mobile
         run: |
-          echo 'android.enableMinifyInReleaseBuilds=false' >> android/gradle.properties
-          echo 'android.enableShrinkResourcesInReleaseBuilds=false' >> android/gradle.properties
+          sed -i 's/^android\.enableMinifyInReleaseBuilds=.*/android.enableMinifyInReleaseBuilds=false/' android/gradle.properties
+          sed -i 's/^android\.enableShrinkResourcesInReleaseBuilds=.*/android.enableShrinkResourcesInReleaseBuilds=false/' android/gradle.properties
           echo 'expo.inlineModules.watchedDirectories=[]' >> android/gradle.properties
+          grep -n 'Minify\|ShrinkResources\|watchedDirectories' android/gradle.properties
           python3 scripts/configure-signing.py
 
       - name: Build release APK
