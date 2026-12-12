@@ -36,12 +36,21 @@ npm run start:mobile      # 启动 Expo 开发服务
 npm run android -w @guanying/mobile  # 连接设备/模拟器运行
 ```
 
-打包 APK 需要 Android SDK（或 EAS）：
+### 下载现成 APK
+
+每次打 tag（如 `v0.1.0`）会自动触发 GitHub Actions 构建带签名的 Release APK，并发布到 [Releases](https://github.com/zfraspire/guanying/releases)。直接下载 APK 安装即可（Android 8.0+，首次安装需允许「未知来源」）。
+
+### 本地打包
+
+本地打包需要 JDK 17+ 与 Android SDK：
 
 ```bash
-cd apps/mobile && npx expo run:android --variant release
-# 或 npx eas-cli build --platform android
+cd apps/mobile
+npx expo prebuild --platform android
+cd android && ./gradlew assembleRelease
 ```
+
+产物在 `android/app/build/outputs/apk/release/`。未配置签名时输出的是未签名 APK，无法直接安装，需按上面工作流的方式配置 keystore。
 
 ## 功能
 
