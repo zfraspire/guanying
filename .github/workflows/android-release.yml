@@ -81,9 +81,14 @@ jobs:
         if: always()
         run: |
           echo "=== gradle errors ==="
-          grep -iE 'FAILURE|error:|What went wrong|Exception|Could not|Execution failed|BUILD FAILED' /tmp/gradle.log 2>/dev/null | head -30 || true
+          ERRORS=$(grep -iE 'FAILURE|error:|What went wrong|Exception|Could not|Execution failed|BUILD FAILED' /tmp/gradle.log 2>/dev/null | head -20)
+          if [ -n "$ERRORS" ]; then
+            while IFS= read -r line; do echo "::error::$line"; done <<< "$ERRORS"
+          else
+            echo "::error::No grep match; tail follows"
+          fi
           echo "=== gradle log tail ==="
-          tail -60 /tmp/gradle.log 2>/dev/null || echo "no log captured"
+          tail -50 /tmp/gradle.log 2>/dev/null || echo "no log captured"
 
       - name: Locate APK
         id: apk
