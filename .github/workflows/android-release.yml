@@ -83,7 +83,15 @@ jobs:
       - name: Locate APK
         id: apk
         run: |
-          APK=$(find apps/mobile/android/app/build/outputs/apk/release -name '*.apk' | head -1)
+          echo "=== APK search ==="
+          find apps/mobile/android/app/build/outputs -type f -name '*.apk' -print 2>/dev/null || true
+          echo "=== outputs tree ==="
+          find apps/mobile/android/app/build/outputs -maxdepth 4 -type f 2>/dev/null | head -40 || true
+          APK=$(find apps/mobile/android/app/build/outputs -type f -name '*.apk' | head -1)
+          if [ -z "$APK" ]; then
+            echo "::error::No APK found under apps/mobile/android/app/build/outputs"
+            exit 1
+          fi
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "Found APK: $APK"
           ls -lh "$APK"
