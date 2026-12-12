@@ -72,13 +72,18 @@ jobs:
 
       - name: Build release APK
         working-directory: apps/mobile/android
-        run: ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
-
-      - name: Show build log on failure
-        if: failure()
         run: |
-          echo "::error::Gradle build failed - last 80 lines:"
-          tail -80 /tmp/gradle.log 2>/dev/null || echo "no log captured"
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
+          echo "=== gradle exit: ${PIPESTATUS[0]} ==="
+
+      - name: Show build log
+        if: always()
+        run: |
+          echo "=== gradle errors ==="
+          grep -iE 'FAILURE|error:|What went wrong|Exception|Could not|Execution failed|BUILD FAILED' /tmp/gradle.log 2>/dev/null | head -30 || true
+          echo "=== gradle log tail ==="
+          tail -60 /tmp/gradle.log 2>/dev/null || echo "no log captured"
 
       - name: Locate APK
         id: apk
