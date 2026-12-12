@@ -32,8 +32,12 @@ jobs:
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          ls -d "$ANDROID_HOME"/platforms/android-* | tail -1
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.0.0" "platform-tools" 2>&1 | tail -5
+          ls -d "$ANDROID_HOME"/platforms/android-*
 
       - name: Install dependencies
         run: npm ci
@@ -68,7 +72,13 @@ jobs:
 
       - name: Build release APK
         working-directory: apps/mobile/android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
+
+      - name: Show build log on failure
+        if: failure()
+        run: |
+          echo "::error::Gradle build failed - last 80 lines:"
+          tail -80 /tmp/gradle.log 2>/dev/null || echo "no log captured"
 
       - name: Locate APK
         id: apk
