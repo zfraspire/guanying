@@ -61,14 +61,7 @@ jobs:
 
       - name: Configure release signing
         working-directory: apps/mobile
-        run: |
-          printf '%s\n' \
-            'GUANYING_STORE_FILE=guanying-release.keystore' \
-            'GUANYING_STORE_PASSWORD=guanying2026' \
-            'GUANYING_KEY_ALIAS=guanying' \
-            'GUANYING_KEY_PASSWORD=guanying2026' \
-            >> android/gradle.properties
-          python3 scripts/configure-signing.py
+        run: python3 scripts/configure-signing.py
 
       - name: Build release APK
         working-directory: apps/mobile/android

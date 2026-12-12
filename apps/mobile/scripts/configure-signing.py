@@ -8,10 +8,10 @@ s = p.read_text()
 
 release_block = (
     '        release {\n'
-    "            storeFile file(project.property('GUANYING_STORE_FILE'))\n"
-    "            storePassword project.property('GUANYING_STORE_PASSWORD')\n"
-    "            keyAlias project.property('GUANYING_KEY_ALIAS')\n"
-    "            keyPassword project.property('GUANYING_KEY_PASSWORD')\n"
+    "            storeFile file('guanying-release.keystore')\n"
+    "            storePassword 'guanying2026'\n"
+    "            keyAlias 'guanying'\n"
+    "            keyPassword 'guanying2026'\n"
     '        }\n'
 )
 
