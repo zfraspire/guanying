@@ -68,6 +68,10 @@ jobs:
 
       - name: Build release APK
         working-directory: apps/mobile/android
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          CI: '1'
+          npm_config_loglevel: silent
         run: |
           set -o pipefail
           ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
