@@ -1,0 +1,63 @@
+# 观影
+
+年轻化、简约风格的 Jellyfin / Emby 双端客户端。一套核心逻辑，移动端用 React Native，桌面端用 Electron。
+
+## 架构
+
+```
+packages/core     纯 TypeScript API 客户端（认证 / 媒体库 / 搜索 / 播放地址），双端 100% 共用
+packages/design   共享设计 token（配色 / 间距 / 圆角 / 字号），两端同一套视觉语言
+apps/mobile       Expo + React Native —— 安卓 / iOS
+apps/desktop      Electron + React + Vite —— Windows / macOS / Linux
+```
+
+RN 和 Electron 不能打包成同一个 App，因此采用「核心层共用 + UI 层各自渲染」的架构：业务逻辑、类型、设计 token 完全复用，视图层分别用原生组件和 DOM 实现。
+
+## 环境
+
+Node.js >= 20，npm 10+。
+
+```bash
+npm install
+```
+
+## 桌面端
+
+```bash
+npm run dev:desktop       # 开发模式（Vite + Electron 热更新）
+npm run build:desktop     # 构建到 apps/desktop/dist 与 dist-electron
+npm run start -w @guanying/desktop   # 运行构建版
+```
+
+## 移动端
+
+```bash
+npm run start:mobile      # 启动 Expo 开发服务
+npm run android -w @guanying/mobile  # 连接设备/模拟器运行
+```
+
+打包 APK 需要 Android SDK（或 EAS）：
+
+```bash
+cd apps/mobile && npx expo run:android --variant release
+# 或 npx eas-cli build --platform android
+```
+
+## 功能
+
+- 服务器配置：地址 + 用户名密码登录，自动识别 Jellyfin / Emby
+- 多服务器保存与切换，会话恢复
+- 首页：继续观看、最近添加、媒体库入口
+- 媒体库浏览与分页加载
+- 全文搜索（片名 / 类型等）
+- 详情页：海报、评分、简介、类型标签
+- 直链播放：视频用原生播放器，音频用音频组件
+- 深色简约主题，紫青渐变强调色，大圆角卡片
+
+## 已知限制
+
+- 播放使用 `Static=true` 直链，不会触发服务端转码；不兼容的格式可能无法播放
+- 认证 Token 保存在本机存储（移动端 AsyncStorage / 桌面端 userData JSON），未加密
+- HTTP 明文地址仅建议局域网使用；公网请套 HTTPS
+- 移动端播放依赖原生模块，Expo Go 可能受限，建议使用 development build
+- 当前为可运行 MVP，未做离线缓存、字幕加载、播放器手势等进阶功能

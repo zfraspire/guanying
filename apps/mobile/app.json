@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "观影",
+    "slug": "guanying",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.guanying.media"
+    },
+    "android": {
+      "package": "com.guanying.media",
+      "edgeToEdgeEnabled": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "00000000-0000-0000-0000-000000000000"
+      }
+    }
+  }
+}
