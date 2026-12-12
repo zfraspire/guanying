@@ -64,6 +64,7 @@ jobs:
         run: |
           echo 'android.enableMinifyInReleaseBuilds=false' >> android/gradle.properties
           echo 'android.enableShrinkResourcesInReleaseBuilds=false' >> android/gradle.properties
+          echo 'expo.inlineModules.watchedDirectories=[]' >> android/gradle.properties
           python3 scripts/configure-signing.py
 
       - name: Build release APK
