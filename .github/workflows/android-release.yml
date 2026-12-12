@@ -1,0 +1,99 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Expo prebuild
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --clean
+
+      - name: Generate signing keystore
+        working-directory: apps/mobile
+        run: |
+          keytool -genkeypair -v \
+            -keystore android/app/guanying-release.keystore \
+            -alias guanying \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass guanying2026 -keypass guanying2026 \
+            -dname "CN=Guanying, OU=Guanying, O=Guanying, L=Unknown, ST=Unknown, C=CN"
+
+      - name: Configure release signing
+        working-directory: apps/mobile
+        run: |
+          printf '%s\n' \
+            'GUANYING_STORE_FILE=guanying-release.keystore' \
+            'GUANYING_STORE_PASSWORD=guanying2026' \
+            'GUANYING_KEY_ALIAS=guanying' \
+            'GUANYING_KEY_PASSWORD=guanying2026' \
+            >> android/gradle.properties
+          python3 scripts/configure-signing.py
+
+      - name: Build release APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Locate APK
+        id: apk
+        run: |
+          APK=$(find apps/mobile/android/app/build/outputs/apk/release -name '*.apk' | head -1)
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "Found APK: $APK"
+          ls -lh "$APK"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: 观影 ${{ github.ref_name }}
+          body: |
+            ## 观影 - Android 版本
+
+            基于 React Native (Expo) 的 Jellyfin / Emby 客户端。
+
+            ### 安装
+            下载 APK 直接安装（Android 8.0+）。首次安装需允许「未知来源」。
+
+            ### 功能
+            - 服务器配置与登录（Jellyfin / Emby 自动识别）
+            - 多服务器管理、会话恢复
+            - 首页 / 媒体库 / 搜索 / 详情 / 播放
+
+            ### 说明
+            - 自签名 APK，签名密钥仅用于本次构建
+            - 播放走直链，不触发服务端转码
+          files: ${{ steps.apk.outputs.path }}
+          generate_release_notes: true
