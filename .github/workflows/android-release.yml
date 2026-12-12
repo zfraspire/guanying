@@ -61,7 +61,10 @@ jobs:
 
       - name: Configure release signing
         working-directory: apps/mobile
-        run: python3 scripts/configure-signing.py
+        run: |
+          echo 'android.enableMinifyInReleaseBuilds=false' >> android/gradle.properties
+          echo 'android.enableShrinkResourcesInReleaseBuilds=false' >> android/gradle.properties
+          python3 scripts/configure-signing.py
 
       - name: Build release APK
         working-directory: apps/mobile/android
